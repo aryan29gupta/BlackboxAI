@@ -1,0 +1,35 @@
+[
+  {
+    "synthetic": true,
+    "id": "INC-1042",
+    "title": "Payment transaction latency spike & DB pool exhaustion",
+    "service": "payment-service",
+    "severity": "critical",
+    "timestamp": "2026-12-06 10:20:30",
+    "status": "investigating",
+    "related_commit": "a3f9c21",
+    "summary": "Latency surged to 2985ms and error rate hit 44.6% after simulated deploy a3f9c21 removed a composite index."
+  },
+  {
+    "synthetic": true,
+    "id": "INC-1041",
+    "title": "User token validation latency elevation",
+    "service": "user-service",
+    "severity": "medium",
+    "timestamp": "2026-12-06 08:40:12",
+    "status": "resolved",
+    "related_commit": null,
+    "summary": "Brief 4-minute JWKS cache-miss latency spike during scheduled key rotation."
+  },
+  {
+    "synthetic": true,
+    "id": "INC-1040",
+    "title": "Inventory stock sync retry burst",
+    "service": "inventory-service",
+    "severity": "low",
+    "timestamp": "2026-12-05 16:15:44",
+    "status": "resolved",
+    "related_commit": null,
+    "summary": "Minor warehouse webhook 429 retry burst; auto-recovered without customer impact."
+  }
+]

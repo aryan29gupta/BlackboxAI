@@ -1,0 +1,13 @@
+timestamp,service,latency_ms,error_rate,cpu_usage,memory_usage,request_count,data_origin
+2026-12-06 10:00:00,user-service,76,0.1,26.4,40.2,1450,synthetic_demo
+2026-12-06 10:03:00,user-service,79,0.2,27.1,40.8,1470,synthetic_demo
+2026-12-06 10:06:00,user-service,75,0.1,25.9,40.1,1440,synthetic_demo
+2026-12-06 10:09:00,user-service,82,0.2,28.5,41.6,1490,synthetic_demo
+2026-12-06 10:12:00,user-service,78,0.1,27.3,41.0,1465,synthetic_demo
+2026-12-06 10:15:00,user-service,80,0.2,28.0,41.4,1480,synthetic_demo
+2026-12-06 10:18:00,user-service,77,0.1,27.2,40.9,1455,synthetic_demo
+2026-12-06 10:20:00,user-service,84,0.2,29.4,42.3,1430,synthetic_demo
+2026-12-06 10:22:00,user-service,83,0.2,29.1,42.1,1420,synthetic_demo
+2026-12-06 10:24:00,user-service,81,0.2,28.6,41.8,1435,synthetic_demo
+2026-12-06 10:26:00,user-service,79,0.1,28.0,41.5,1445,synthetic_demo
+2026-12-06 10:28:00,user-service,78,0.1,27.5,41.2,1450,synthetic_demo

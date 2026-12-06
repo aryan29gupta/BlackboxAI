@@ -1,0 +1,9 @@
+timestamp,service,latency_ms,error_rate,cpu_usage,memory_usage,request_count,is_anomaly,data_origin
+2026-12-06 10:00:00,payment-service,118,0.2,24.5,38.2,1210,0,synthetic_demo
+2026-12-06 10:05:00,payment-service,168,0.5,33.5,44.0,1230,0,synthetic_demo
+2026-12-06 10:10:00,payment-service,185,0.4,36.7,47.6,1245,0,synthetic_demo
+2026-12-06 10:15:00,payment-service,198,0.5,39.1,52.0,1250,0,synthetic_demo
+2026-12-06 10:20:00,payment-service,680,4.8,56.4,62.5,980,1,synthetic_demo
+2026-12-06 10:23:00,payment-service,2520,31.2,86.1,78.6,590,1,synthetic_demo
+2026-12-06 10:26:00,payment-service,2875,41.5,93.0,85.9,440,1,synthetic_demo
+2026-12-06 10:28:00,payment-service,2985,44.6,94.9,89.2,390,1,synthetic_demo

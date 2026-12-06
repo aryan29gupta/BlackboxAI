@@ -1,0 +1,13 @@
+timestamp,service,latency_ms,error_rate,cpu_usage,memory_usage,request_count,data_origin
+2026-12-06 10:00:00,inventory-service,92,0.1,22.0,37.5,840,synthetic_demo
+2026-12-06 10:03:00,inventory-service,95,0.1,23.1,38.0,855,synthetic_demo
+2026-12-06 10:06:00,inventory-service,98,0.2,24.4,38.8,860,synthetic_demo
+2026-12-06 10:09:00,inventory-service,101,0.1,25.0,39.2,870,synthetic_demo
+2026-12-06 10:12:00,inventory-service,94,0.1,23.5,38.4,845,synthetic_demo
+2026-12-06 10:15:00,inventory-service,97,0.1,24.1,39.0,850,synthetic_demo
+2026-12-06 10:18:00,inventory-service,99,0.2,24.8,39.5,862,synthetic_demo
+2026-12-06 10:20:00,inventory-service,104,0.2,26.2,40.4,830,synthetic_demo
+2026-12-06 10:22:00,inventory-service,102,0.2,25.8,40.1,820,synthetic_demo
+2026-12-06 10:24:00,inventory-service,100,0.1,25.1,39.8,815,synthetic_demo
+2026-12-06 10:26:00,inventory-service,98,0.1,24.6,39.4,825,synthetic_demo
+2026-12-06 10:28:00,inventory-service,96,0.1,24.0,39.1,835,synthetic_demo
