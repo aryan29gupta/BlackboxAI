@@ -1,0 +1,1 @@
+"""BlackBox FastAPI backend package."""

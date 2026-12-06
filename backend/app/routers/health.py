@@ -1,8 +1,13 @@
+"""Health check router."""
+
 from fastapi import APIRouter
-from app.models.schemas import HealthResponse
 
-router = APIRouter()
+from ..config import APP_VERSION
 
-@router.get("/health", response_model=HealthResponse)
-def health():
-    return HealthResponse(status="ok", service="blackbox-backend")
+router = APIRouter(tags=["health"])
+
+
+@router.get("/health")
+def health_check() -> dict:
+    """Return minimal service health status."""
+    return {"status": "ok", "service": "blackbox-backend", "version": APP_VERSION}
