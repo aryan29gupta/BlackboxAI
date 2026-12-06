@@ -1,0 +1,68 @@
+[
+  {
+    "timestamp": "2026-12-06 10:02:14",
+    "level": "INFO",
+    "service": "payment-service",
+    "message": "Processed payment txn_84920 in 138ms (status=SUCCESS)"
+  },
+  {
+    "timestamp": "2026-12-06 10:08:42",
+    "level": "INFO",
+    "service": "payment-service",
+    "message": "Batch settlement completed for 142 transactions; DB pool utilization at 28%"
+  },
+  {
+    "timestamp": "2026-12-06 10:15:09",
+    "level": "INFO",
+    "service": "payment-service",
+    "message": "Health check passed: avg_latency=198ms, error_rate=0.5%"
+  },
+  {
+    "timestamp": "2026-12-06 10:19:15",
+    "level": "INFO",
+    "service": "payment-service",
+    "message": "[SIMULATED DEPLOY] Rolled out commit a3f9c21 (Optimize payment transaction query)"
+  },
+  {
+    "timestamp": "2026-12-06 10:20:30",
+    "level": "WARNING",
+    "service": "payment-service",
+    "message": "Database query latency warning: SELECT on transactions table took 640ms (missing index scan)"
+  },
+  {
+    "timestamp": "2026-12-06 10:21:48",
+    "level": "WARNING",
+    "service": "payment-service",
+    "message": "Database query latency warning: slow full-table scan detected in payment/database.py (1280ms)"
+  },
+  {
+    "timestamp": "2026-12-06 10:23:12",
+    "level": "ERROR",
+    "service": "payment-service",
+    "message": "Database timeout: query exceeded 2500ms limit while fetching pending payment records"
+  },
+  {
+    "timestamp": "2026-12-06 10:24:25",
+    "level": "ERROR",
+    "service": "payment-service",
+    "message": "Payment transaction failure: txn_85104 aborted due to upstream DB read timeout"
+  },
+  {
+    "timestamp": "2026-12-06 10:25:50",
+    "level": "ERROR",
+    "service": "payment-service",
+    "message": "Payment transaction failure rate reached 38.9%; retrying queued checkout requests"
+  },
+  {
+    "timestamp": "2026-12-06 10:27:05",
+    "level": "CRITICAL",
+    "service": "payment-service",
+    "message": "Connection pool exhaustion: 50/50 DB connections active, 118 requests waiting in queue"
+  },
+  {
+    "timestamp": "2026-12-06 10:28:33",
+    "level": "CRITICAL",
+    "service": "payment-service",
+    "message": "Database timeout and connection pool exhaustion persisting; p95 latency at 2985ms"
+  }
+]

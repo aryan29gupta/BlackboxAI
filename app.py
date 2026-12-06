@@ -1,214 +1,391 @@
-"""BlackBox: AI-Powered Incident Detection & Root Cause Analysis Prototype."""
+"""BlackBox: AI-Powered Incident Detection and Root Cause Analysis (Initial Dashboard)."""
 
+from datetime import datetime, timedelta
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from modules.detector import (
-    detect_anomalies_isolation_forest,
-    detect_anomalies_zscore,
-    get_incident_summary,
-    load_metrics,
-)
-from modules.investigation import (
-    analyze_with_gemini,
-    get_relevant_evidence,
-    load_commits,
-    load_logs,
-)
-from modules.recovery import execute_recovery, get_recovery_options
-
 st.set_page_config(
-    page_title="BlackBox - Incident Detection & RCA",
-    page_icon="📦",
+    page_title="BlackBox | SRE Monitoring",
+    page_icon="⬛",
     layout="wide",
 )
 
-st.title("BlackBox: AI Incident Detection & Root Cause Analysis")
-st.caption(
-    "A beginner-friendly prototype using prerecorded telemetry, anomaly detection, "
-    "Google Gemini AI, and simulated recovery."
+# --- Custom Dark SRE Styling (Black, Grey, Green, Blue) ---
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background-color: #090B0E;
+            color: #E5E7EB;
+        }
+        .block-container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .bb-header-title {
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #F9FAFB;
+            margin-bottom: 0.15rem;
+        }
+        .bb-header-subtitle {
+            font-size: 0.98rem;
+            color: #9CA3AF;
+            margin-bottom: 0;
+        }
+        .bb-service-card {
+            background-color: #11161D;
+            border: 1px solid #242B35;
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .bb-service-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #F3F4F6;
+            margin-bottom: 0.45rem;
+        }
+        .bb-service-meta {
+            font-size: 0.82rem;
+            color: #9CA3AF;
+            margin-top: 0.45rem;
+        }
+        .bb-badge-healthy {
+            display: inline-block;
+            background-color: rgba(34, 197, 94, 0.14);
+            color: #22C55E;
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            border-radius: 999px;
+            padding: 0.18rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .bb-badge-degraded {
+            display: inline-block;
+            background-color: rgba(239, 68, 68, 0.14);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 999px;
+            padding: 0.18rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        div[data-testid="stMetric"] {
+            background-color: #11161D;
+            border: 1px solid #242B35;
+            border-radius: 10px;
+            padding: 0.9rem 1.1rem;
+        }
+        div[data-testid="stMetricLabel"] {
+            color: #9CA3AF;
+        }
+        div[data-testid="stMetricValue"] {
+            color: #F9FAFB;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-# --- Sidebar Controls ---
-st.sidebar.header("Configuration")
 
-selected_metric = st.sidebar.selectbox(
-    "Metric to Monitor",
-    options=["cpu_usage", "memory_usage", "latency_ms", "error_rate"],
-    index=0,
-)
+# --- Temporary Sample Data Helpers ---
+def get_temporary_metrics(simulation_active: bool) -> pd.DataFrame:
+    """Return temporary healthy or simulated-spike telemetry data."""
+    base_time = datetime.now().replace(second=0, microsecond=0) - timedelta(minutes=55)
+    timestamps = [base_time + timedelta(minutes=5 * i) for i in range(12)]
 
-detection_method = st.sidebar.radio(
-    "Detection Method",
-    options=["Z-Score (Simple)", "Isolation Forest (ML)"],
-)
+    latency = [118, 121, 119, 124, 122, 120, 125, 123, 121, 126, 122, 120]
+    error_rate = [0.10, 0.12, 0.11, 0.13, 0.10, 0.12, 0.14, 0.11, 0.12, 0.13, 0.11, 0.10]
+    cpu_usage = [32.4, 33.8, 34.1, 35.0, 34.6, 33.9, 35.4, 34.8, 33.5, 34.2, 33.8, 34.0]
 
-if detection_method == "Z-Score (Simple)":
-    z_threshold = st.sidebar.slider(
-        "Z-Score Threshold",
-        min_value=0.5,
-        max_value=3.0,
-        value=1.2,
-        step=0.1,
-    )
-else:
-    contamination = st.sidebar.slider(
-        "Expected Anomaly Ratio",
-        min_value=0.05,
-        max_value=0.45,
-        value=0.30,
-        step=0.05,
+    if simulation_active:
+        latency[-3:] = [390, 840, 1120]
+        error_rate[-3:] = [1.80, 6.40, 9.20]
+        cpu_usage[-3:] = [68.5, 86.2, 93.4]
+
+    return pd.DataFrame(
+        {
+            "timestamp": timestamps,
+            "latency_ms": latency,
+            "error_rate": error_rate,
+            "cpu_usage": cpu_usage,
+        }
     )
 
-st.sidebar.divider()
-api_key_input = st.sidebar.text_input(
-    "Gemini API Key (optional)",
-    type="password",
-    help="Leave blank to use GEMINI_API_KEY from .env or run in offline preview mode.",
-)
 
-# --- Load Data & Run Detection ---
-metrics_df = load_metrics("data/metrics.csv")
-logs_df = load_logs("data/logs.csv")
-commits = load_commits("data/commits.json")
+def get_service_statuses(simulation_active: bool) -> list[dict]:
+    """Return status metadata for the three core services."""
+    if not simulation_active:
+        return [
+            {
+                "name": "Payment Service",
+                "status": "HEALTHY",
+                "uptime": "99.98%",
+                "region": "us-east-1",
+            },
+            {
+                "name": "Inventory Service",
+                "status": "HEALTHY",
+                "uptime": "99.99%",
+                "region": "us-east-1",
+            },
+            {
+                "name": "User Service",
+                "status": "HEALTHY",
+                "uptime": "99.97%",
+                "region": "us-east-1",
+            },
+        ]
 
-if detection_method == "Z-Score (Simple)":
-    analyzed_df = detect_anomalies_zscore(
-        metrics_df, metric=selected_metric, threshold=z_threshold
-    )
-else:
-    analyzed_df = detect_anomalies_isolation_forest(
-        metrics_df, contamination=contamination
-    )
+    return [
+        {
+            "name": "Payment Service",
+            "status": "DEGRADED",
+            "uptime": "98.40%",
+            "region": "us-east-1",
+        },
+        {
+            "name": "Inventory Service",
+            "status": "HEALTHY",
+            "uptime": "99.99%",
+            "region": "us-east-1",
+        },
+        {
+            "name": "User Service",
+            "status": "HEALTHY",
+            "uptime": "99.97%",
+            "region": "us-east-1",
+        },
+    ]
 
-summary = get_incident_summary(analyzed_df, metric=selected_metric)
-relevant_logs, relevant_commits = get_relevant_evidence(
-    logs_df,
-    commits,
-    start_time=summary["start_time"],
-    end_time=summary["end_time"],
-)
 
-# --- Main Tabs ---
-tab_detect, tab_investigate, tab_recover = st.tabs(
-    ["1. Incident Detection", "2. Root Cause Investigation", "3. Simulated Recovery"]
-)
-
-with tab_detect:
-    st.subheader("System Telemetry & Anomaly Detection")
-
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Data Points", summary["total_points"])
-    col2.metric("Anomalies Found", summary["anomaly_count"])
-    col3.metric(
-        "Peak Value",
-        f"{summary['peak_value']:.2f}" if summary["peak_value"] is not None else "N/A",
-    )
-    col4.metric(
-        "Status",
-        "Incident Detected" if summary["anomaly_count"] > 0 else "Healthy",
-    )
-
+def build_line_chart(
+    df: pd.DataFrame,
+    y_col: str,
+    title: str,
+    y_title: str,
+    line_color: str,
+) -> go.Figure:
+    """Create a dark-themed interactive Plotly line chart."""
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
-            x=analyzed_df["timestamp"],
-            y=analyzed_df[selected_metric],
+            x=df["timestamp"],
+            y=df[y_col],
             mode="lines+markers",
-            name=selected_metric,
-            line=dict(color="#2563eb", width=2),
+            name=title,
+            line=dict(color=line_color, width=2.5),
+            marker=dict(size=6, color=line_color),
+            hovertemplate="%{x|%H:%M}<br><b>%{y}</b> " + y_title + "<extra></extra>",
         )
     )
-
-    anomalies = analyzed_df[analyzed_df["is_anomaly"]]
-    if not anomalies.empty:
-        fig.add_trace(
-            go.Scatter(
-                x=anomalies["timestamp"],
-                y=anomalies[selected_metric],
-                mode="markers",
-                name="Detected Anomaly",
-                marker=dict(color="#dc2626", size=12, symbol="circle-open", line=dict(width=3)),
-            )
-        )
-
     fig.update_layout(
-        title=f"{selected_metric} Over Time",
-        xaxis_title="Timestamp",
-        yaxis_title=selected_metric,
+        title=dict(text=title, font=dict(size=15, color="#F3F4F6")),
+        paper_bgcolor="#11161D",
+        plot_bgcolor="#0B0F14",
+        font=dict(color="#9CA3AF"),
+        xaxis=dict(
+            showgrid=True,
+            gridcolor="#1F2937",
+            tickformat="%H:%M",
+            title=None,
+        ),
+        yaxis=dict(
+            showgrid=True,
+            gridcolor="#1F2937",
+            title=y_title,
+            zeroline=False,
+        ),
+        margin=dict(l=45, r=20, t=45, b=35),
+        height=300,
         hovermode="x unified",
-        height=420,
     )
-    st.plotly_chart(fig, use_container_width=True)
+    return fig
 
-    with st.expander("View Analyzed Metrics Table"):
-        st.dataframe(analyzed_df, use_container_width=True)
 
-with tab_investigate:
-    st.subheader("Evidence & Gemini AI Root Cause Analysis")
+# --- Session State Initialization ---
+if "simulation_active" not in st.session_state:
+    st.session_state.simulation_active = False
 
-    left_col, right_col = st.columns(2)
-    with left_col:
-        st.markdown("**Relevant Logs**")
-        st.dataframe(relevant_logs, use_container_width=True, hide_index=True)
+if "incident_history" not in st.session_state:
+    st.session_state.incident_history = [
+        {
+            "Incident ID": "INC-1041",
+            "Timestamp": "2026-12-05 14:22:00",
+            "Service": "Inventory Service",
+            "Severity": "LOW",
+            "Summary": "Brief cache warmup latency spike (temporary sample)",
+            "Status": "RESOLVED",
+        },
+        {
+            "Incident ID": "INC-1042",
+            "Timestamp": "2026-12-06 09:10:00",
+            "Service": "User Service",
+            "Severity": "MEDIUM",
+            "Summary": "Elevated auth token validation time (temporary sample)",
+            "Status": "RESOLVED",
+        },
+    ]
 
-    with right_col:
-        st.markdown("**Recent Commits**")
-        for commit in relevant_commits:
-            with st.container(border=True):
-                st.markdown(f"**`{commit['commit_id']}`** — {commit['message']}")
-                st.caption(
-                    f"Author: {commit['author']} | Time: {commit['timestamp']} | "
-                    f"Files: {', '.join(commit['files_changed'])}"
-                )
 
-    st.divider()
-    if st.button("Analyze Root Cause with Gemini", type="primary"):
-        with st.spinner("Analyzing logs, metrics, and commits..."):
-            st.session_state["gemini_result"] = analyze_with_gemini(
-                incident_summary=summary,
-                logs_df=relevant_logs,
-                commits=relevant_commits,
-                api_key=api_key_input,
+# --- Header & Simulation Control ---
+header_left, header_right = st.columns([3, 1.4], vertical_alignment="center")
+
+with header_left:
+    st.markdown('<div class="bb-header-title">⬛ BlackBox</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="bb-header-subtitle">AI-Powered Incident Detection and Root Cause Analysis</p>',
+        unsafe_allow_html=True,
+    )
+
+with header_right:
+    btn_col1, btn_col2 = st.columns([1.4, 1])
+    with btn_col1:
+        if st.button(
+            "Start Incident Simulation",
+            type="primary",
+            use_container_width=True,
+            disabled=st.session_state.simulation_active,
+        ):
+            st.session_state.simulation_active = True
+            next_id = f"INC-{1043 + len(st.session_state.incident_history) - 2}"
+            st.session_state.incident_history.insert(
+                0,
+                {
+                    "Incident ID": next_id,
+                    "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "Service": "Payment Service",
+                    "Severity": "HIGH",
+                    "Summary": "Simulated latency, error rate, and CPU spike",
+                    "Status": "ACTIVE",
+                },
             )
+            st.rerun()
 
-    if "gemini_result" in st.session_state:
-        result = st.session_state["gemini_result"]
-        if result["mode"] == "gemini":
-            st.success("Live Gemini AI Analysis")
-        elif result["mode"] == "offline_fallback":
-            st.info("Offline Preview Mode (No API Key)")
-        else:
-            st.error("API Error")
-        st.markdown(result["analysis"])
+    with btn_col2:
+        if st.button(
+            "Reset",
+            use_container_width=True,
+            disabled=not st.session_state.simulation_active,
+        ):
+            st.session_state.simulation_active = False
+            for item in st.session_state.incident_history:
+                if item["Status"] == "ACTIVE":
+                    item["Status"] = "RESOLVED"
+            st.rerun()
 
-with tab_recover:
-    st.subheader("Simulated Incident Recovery")
+st.divider()
 
-    options = get_recovery_options()
-    selected_action = st.selectbox(
-        "Choose a Recovery Action",
-        options=list(options.keys()),
-        format_func=lambda key: options[key]["label"],
+# --- Service Status Cards ---
+st.subheader("Service Status")
+services = get_service_statuses(st.session_state.simulation_active)
+svc_cols = st.columns(3)
+
+for col, svc in zip(svc_cols, services):
+    badge_class = (
+        "bb-badge-healthy" if svc["status"] == "HEALTHY" else "bb-badge-degraded"
     )
-    st.caption(options[selected_action]["description"])
+    with col:
+        st.markdown(
+            f"""
+            <div class="bb-service-card">
+                <div class="bb-service-name">{svc['name']}</div>
+                <span class="{badge_class}">{svc['status']}</span>
+                <div class="bb-service-meta">Uptime: {svc['uptime']} &nbsp;|&nbsp; Region: {svc['region']}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    if st.button("Run Simulated Recovery", type="primary"):
-        st.session_state["recovery_result"] = execute_recovery(selected_action)
+st.write("")
 
-    if "recovery_result" in st.session_state:
-        rec = st.session_state["recovery_result"]
-        if rec["success"]:
-            st.success(f"Completed: {rec['action']}")
-            st.markdown("**Execution Steps:**")
-            for idx, step in enumerate(rec["steps"], start=1):
-                st.write(f"{idx}. {step}")
+# --- Key Metric Cards ---
+metrics_df = get_temporary_metrics(st.session_state.simulation_active)
 
-            st.markdown("**Post-Recovery Health Metrics:**")
-            m_cols = st.columns(4)
-            for col, (metric_name, metric_val) in zip(
-                m_cols, rec["post_metrics"].items()
-            ):
-                col.metric(metric_name, metric_val)
-        else:
-            st.error(rec["steps"][0])
+avg_latency = metrics_df["latency_ms"].mean()
+avg_error_rate = metrics_df["error_rate"].mean()
+avg_cpu = metrics_df["cpu_usage"].mean()
+
+st.subheader("System Telemetry Overview")
+m_col1, m_col2, m_col3 = st.columns(3)
+
+with m_col1:
+    st.metric(
+        label="Average Latency",
+        value=f"{avg_latency:.1f} ms",
+        delta="+174.2 ms" if st.session_state.simulation_active else "-3.2 ms",
+        delta_color="inverse",
+    )
+
+with m_col2:
+    st.metric(
+        label="Error Rate",
+        value=f"{avg_error_rate:.2f}%",
+        delta="+1.36%" if st.session_state.simulation_active else "-0.02%",
+        delta_color="inverse",
+    )
+
+with m_col3:
+    st.metric(
+        label="CPU Usage",
+        value=f"{avg_cpu:.1f}%",
+        delta="+12.2%" if st.session_state.simulation_active else "-0.8%",
+        delta_color="inverse",
+    )
+
+st.write("")
+
+# --- Interactive Plotly Line Charts ---
+st.subheader("Live Telemetry Trends")
+chart_col1, chart_col2, chart_col3 = st.columns(3)
+
+with chart_col1:
+    latency_color = "#38BDF8" if not st.session_state.simulation_active else "#F87171"
+    st.plotly_chart(
+        build_line_chart(
+            metrics_df,
+            y_col="latency_ms",
+            title="Latency",
+            y_title="ms",
+            line_color=latency_color,
+        ),
+        use_container_width=True,
+    )
+
+with chart_col2:
+    error_color = "#22C55E" if not st.session_state.simulation_active else "#F87171"
+    st.plotly_chart(
+        build_line_chart(
+            metrics_df,
+            y_col="error_rate",
+            title="Error Rate",
+            y_title="%",
+            line_color=error_color,
+        ),
+        use_container_width=True,
+    )
+
+with chart_col3:
+    cpu_color = "#22C55E" if not st.session_state.simulation_active else "#FBBF24"
+    st.plotly_chart(
+        build_line_chart(
+            metrics_df,
+            y_col="cpu_usage",
+            title="CPU Usage",
+            y_title="%",
+            line_color=cpu_color,
+        ),
+        use_container_width=True,
+    )
+
+st.divider()
+
+# --- Incident History Section ---
+st.subheader("Incident History")
+history_df = pd.DataFrame(st.session_state.incident_history)
+st.dataframe(history_df, use_container_width=True, hide_index=True)

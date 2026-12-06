@@ -1,23 +1,15 @@
 [
   {
-    "commit_id": "a1b2c3d",
-    "timestamp": "2026-12-06 09:20:00",
-    "author": "alex",
-    "message": "Update README with setup instructions",
-    "files_changed": ["README.md"]
-  },
-  {
-    "commit_id": "b7e4a09",
-    "timestamp": "2026-12-06 09:55:00",
-    "author": "priya",
-    "message": "Add unit tests for user login endpoint",
-    "files_changed": ["tests/test_auth.py"]
-  },
-  {
-    "commit_id": "c3d9f12",
-    "timestamp": "2026-12-06 10:30:00",
-    "author": "rohan",
-    "message": "Enable unbounded in-memory cache in checkout cache_loader() and increase DB retry loop",
-    "files_changed": ["services/checkout/cache_loader.py", "services/checkout/db_client.py"]
+    "label": "SIMULATED",
+    "is_simulated": true,
+    "commit_id": "a3f9c21",
+    "timestamp": "2026-12-06 10:19:00",
+    "author": "demo-developer",
+    "message": "Optimize payment transaction query",
+    "files_changed": [
+      "payment/database.py",
+      "payment/transactions.py"
+    ],
+    "description": "SIMULATED COMMIT (Demo Only): A database query was modified and an index was accidentally removed, causing slow queries."
   }
 ]
