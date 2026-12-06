@@ -1,0 +1,4 @@
+[
+  {"timestamp":"2026-12-06 10:19:15","level":"INFO","service":"payment-service","message":"[SIMULATED DEPLOY] Rolled out commit a3f9c21"},
+  {"timestamp":"2026-12-06 10:20:30","level":"WARNING","service":"payment-service","message":"Database query latency warning: missing index scan"}
+]

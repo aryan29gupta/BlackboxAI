@@ -1,0 +1,5 @@
+timestamp,service,latency_ms,error_rate,cpu_usage,memory_usage,request_count
+2026-12-06 10:00:00,payment-service,120,0.2,25,40,1200
+2026-12-06 10:05:00,payment-service,135,0.3,28,42,1180
+2026-12-06 10:10:00,payment-service,680,4.8,56,63,980
+2026-12-06 10:15:00,payment-service,2500,38.9,91,84,420
