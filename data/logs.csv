@@ -1,0 +1,11 @@
+timestamp,level,service,message
+2026-12-06 10:15:10,INFO,auth-service,User login succeeded for user_id=1042
+2026-12-06 10:25:44,INFO,checkout-service,Order #8841 processed in 131ms
+2026-12-06 10:32:05,INFO,deployment,Deployed commit c3d9f12 to production
+2026-12-06 10:35:18,WARNING,checkout-service,Database connection pool usage at 85%
+2026-12-06 10:38:50,ERROR,checkout-service,Timeout waiting for DB connection after 1000ms
+2026-12-06 10:41:12,ERROR,api-gateway,Upstream 504 Gateway Timeout from checkout-service
+2026-12-06 10:44:30,CRITICAL,checkout-service,Memory leak suspected in cache_loader(): heap usage > 90%
+2026-12-06 10:47:02,ERROR,api-gateway,High error rate detected on /api/v1/checkout (38%)
+2026-12-06 10:58:20,INFO,ops-alert,Traffic throttled and cache cleared temporarily
+2026-12-06 11:02:15,INFO,checkout-service,Service latency and memory returned to normal levels
