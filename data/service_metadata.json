@@ -1,0 +1,7 @@
+{
+  "services": [
+    {"name":"payment-service","owner":"payments-team","criticality":"high"},
+    {"name":"inventory-service","owner":"inventory-team","criticality":"medium"},
+    {"name":"user-service","owner":"identity-team","criticality":"high"}
+  ]
+}
